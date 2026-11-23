@@ -17,6 +17,7 @@ setup(
     maintainer_email="<r dot neumann at homeinfo period de>",
     install_requires=[
         "configlib",
+        "filedb",
         "flask",
         "mdb",
         "openimmo",

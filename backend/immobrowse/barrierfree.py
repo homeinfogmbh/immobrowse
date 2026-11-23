@@ -7,7 +7,11 @@ from typing import Iterable, Iterator, Union
 from flask import request
 
 from openimmodb import Immobilie, Anhang, BarrierFreeness
+from peeweeplus import connected
 from wsgilib import Application, Binary, JSON, JSONMessage
+
+from immobrowse.functions import real_estates_json
+from immobrowse.orm import DATABASES
 
 
 __all__ = ["APPLICATION"]
@@ -50,6 +54,7 @@ def list_(portals: Iterable[str]) -> Iterator[Immobilie]:
 
 
 @APPLICATION.route("/list")
+@connected(*DATABASES)
 def get_list() -> Union[JSON, JSONMessage]:
     """Returns the list of barrier-free real estates."""
 
@@ -60,10 +65,11 @@ def get_list() -> Union[JSON, JSONMessage]:
     except KeyError:
         return JSONMessage("Unknown portal.", status=400)
 
-    return JSON([re.to_json(limit=True) for re in list_(portals)])
+    return JSON(real_estates_json(list_(portals)))
 
 
 @APPLICATION.route("/expose/<int:ident>")
+@connected(*DATABASES)
 def get_expose(ident: int) -> Union[JSON, JSONMessage]:
     """Returns the respective expose."""
 
@@ -86,6 +92,7 @@ def get_expose(ident: int) -> Union[JSON, JSONMessage]:
 
 
 @APPLICATION.route("/attachment/<int:ident>")
+@connected(*DATABASES)
 def get_attachment(ident: int) -> Union[Binary, JSONMessage]:
     """Returns the respective attachment."""
 

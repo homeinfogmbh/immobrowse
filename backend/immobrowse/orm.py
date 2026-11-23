@@ -4,14 +4,25 @@ from uuid import uuid4
 
 from peewee import CharField, ForeignKeyField, Model
 
+from filedb import File
 from mdb import Customer
+from openimmodb import Immobilie
 from peeweeplus import MySQLDatabaseProxy
 
 
 DATABASE = MySQLDatabaseProxy("immobrowse")
 
+# All databases the WSGI handlers query. Each request keeps one connection
+# per database open (peeweeplus.connected) instead of one per query.
+DATABASES = (
+    DATABASE,
+    Customer._meta.database,  # mdb
+    Immobilie._meta.database,  # openimmodb
+    File._meta.database,  # filedb (attachments)
+)
 
-__all__ = ["AccessToken", "Override"]
+
+__all__ = ["DATABASES", "AccessToken", "Override"]
 
 
 class ImmoBrowseModel(Model):

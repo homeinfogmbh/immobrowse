@@ -6,9 +6,11 @@ from typing import Iterator, Optional, Union
 
 from mdb import Customer
 from openimmodb import Immobilie, Anhang
+from peeweeplus import connected
 from wsgilib import Application, Binary, JSON, JSONMessage
 
-from immobrowse.orm import Override
+from immobrowse.functions import real_estates_json
+from immobrowse.orm import DATABASES, Override
 
 
 __all__ = ["APPLICATION"]
@@ -52,6 +54,7 @@ def real_estates_of(customer: Union[Customer, int]) -> Iterator[Immobilie]:
 
 
 @APPLICATION.route("/list/<int:ident>")
+@connected(*DATABASES)
 def get_list(ident: int) -> Union[JSON, JSONMessage]:
     """Returns the respective real estate list."""
 
@@ -60,10 +63,11 @@ def get_list(ident: int) -> Union[JSON, JSONMessage]:
     except Customer.DoesNotExist:
         return JSONMessage("No such customer.", status=404)
 
-    return JSON([re.to_json(limit=True) for re in real_estates_of(customer)])
+    return JSON(real_estates_json(real_estates_of(customer)))
 
 
 @APPLICATION.route("/expose/<int:ident>")
+@connected(*DATABASES)
 def get_expose(ident: int) -> Union[JSON, JSONMessage]:
     """Returns the respective detail expose."""
 
@@ -79,6 +83,7 @@ def get_expose(ident: int) -> Union[JSON, JSONMessage]:
 
 
 @APPLICATION.route("/attachment/<int:ident>")
+@connected(*DATABASES)
 def get_attachment(ident: int) -> Union[Binary, JSONMessage]:
     """Returns the respective attachment."""
 

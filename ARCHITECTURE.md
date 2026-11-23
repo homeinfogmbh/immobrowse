@@ -1,5 +1,5 @@
 # immobrowse
-Stand: 2026-07-29, geprüft gegen Commit f23eac8
+Stand: 2026-11-23, geprüft gegen Commit 4fd9327
 
 ## Zweck
 Immobilien-Such-API. Stellt Immobiliendaten aus `openimmodb` für die öffentliche
@@ -12,7 +12,8 @@ Einbindung in Webseiten.
 
 ## Schnittstellen
 ### Konsumiert
-- **Dependencies:** `openimmo`, `openimmodb` (Datenquelle), `mdb`, `configlib`,
+- **Dependencies:** `openimmo`, `openimmodb` (Datenquelle, ab `prefetch_full()` für
+  schnelle Listen; ältere Versionen funktionieren langsamer), `mdb`, `filedb`, `configlib`,
   `flask`, `wsgilib`, `peewee`, `peeweeplus`.
 
 ### Bietet an
@@ -20,7 +21,11 @@ Einbindung in Webseiten.
   Widgets konsumiert.
 
 ## Deployment / Laufzeit
-WSGI-Anwendung. ⚠️ ANNAHME: öffentlich erreichbare Such-API; Auslieferung per
+WSGI-Anwendung, auf cthulhu als uwsgi-Vassals `immobrowse.ini` und
+`immobrowse-barrierfree.ini` (nginx `backend.homeinfo.de/immobrowse`). Jede Route
+läuft in `peeweeplus.connected()` über die DBs immobrowse, mdb, openimmodb, filedb
+(`immobrowse.orm.DATABASES`): eine Verbindung pro DB und Request.
+⚠️ ANNAHME: öffentlich erreichbare Such-API; Auslieferung per
 mod_wsgi/uwsgi. Nachfolger/Ergänzung zur älteren `immosearch`-API.
 
 ## Ersetzbarkeit
