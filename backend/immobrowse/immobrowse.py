@@ -17,7 +17,7 @@ __all__ = ["APPLICATION"]
 
 
 PORTALS = ("immobrowse", "homepage", "website")
-APPLICATION = Application("immobrowse", debug=True, cors=True)
+APPLICATION = Application("immobrowse", cors=True)
 
 
 def has_override(customer: Union[Customer, int]) -> bool:

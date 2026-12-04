@@ -25,7 +25,7 @@ PORTALS = {
         "breba",
     ),
 }
-APPLICATION = Application("barrierfree", debug=True, cors=True)
+APPLICATION = Application("barrierfree", cors=True)
 
 
 def approve(immobilie: Immobilie, portals: Iterable[str]) -> bool:
